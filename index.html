@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralClip AI - YouTube to TikTok Generator</title>
+    <style>
+        :root {
+            --bg-color: #0f0f12;
+            --card-bg: #1c1c21;
+            --primary: #6d28d9; /* Deep Purple */
+            --accent: #00ff9d; /* Neon Green */
+            --text: #ffffff;
+            --text-gray: #a1a1aa;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        
+        body { background-color: var(--bg-color); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Navigation */
+        nav { padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; }
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -1px; }
+        .logo span { color: var(--primary); }
+        .badge { background: rgba(0, 255, 157, 0.1); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-left: 10px; }
+
+        /* Main Layout */
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4rem 1rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* Hero Section */
+        .hero { text-align: center; margin-bottom: 3rem; animation: fadeIn 0.8s ease-out; }
+        h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 1rem; background: linear-gradient(to right, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p.subtitle { color: var(--text-gray); font-size: 1.2rem; max-width: 600px; margin: 0 auto; }
+
+        /* Input Area */
+        .input-container {
+            width: 100%; max-width: 700px; position: relative; display: flex; gap: 10px;
+            background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid #333;
+            box-shadow: 0 0 30px rgba(109, 40, 217, 0.15); transition: 0.3s;
+        }
+        .input-container:focus-within { border-color: var(--primary); box-shadow: 0 0 40px rgba(109, 40, 217, 0.3); }
+        
+        input { flex: 1; background: transparent; border: none; color: white; padding: 12px; font-size: 1.1rem; outline: none; }
+        button.generate-btn {
+            background: var(--primary); color: white; border: none; padding: 12px 32px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem; transition: 0.2s;
+        }
+        button.generate-btn:hover { background: #5b21b6; transform: translateY(-1px); }
+
+        /* Processing State (Hidden by default) */
+        .processing-state { display: none; text-align: center; margin-top: 3rem; width: 100%; max-width: 600px; }
+        .progress-bar { width: 100%; height: 6px; background: #333; border-radius: 10px; overflow: hidden; margin-top: 1rem; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px var(--accent); }
+        .status-text { margin-top: 1rem; color: var(--text-gray); font-family: monospace; }
+
+        /* Results Grid (Hidden by default) */
+        .results-section { display: none; width: 100%; margin-top: 2rem; }
+        .clips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        
+        .clip-card {
+            background: var(--card-bg); border-radius: 16px; overflow: hidden; border: 1px solid #333; transition: 0.3s; position: relative;
+        }
+        .clip-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        
+        .video-placeholder {
+            width: 100%; height: 500px; background: #000; display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .play-icon { width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        
+        .card-body { padding: 1.5rem; }
+        .virality-badge {
+            position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.8); padding: 6px 12px; border-radius: 20px;
+            display: flex; align-items: center; gap: 5px; border: 1px solid var(--accent); font-weight: bold; font-size: 0.9rem;
+        }
+        .score-high { color: var(--accent); }
+        
+        .clip-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .clip-reason { font-size: 0.9rem; color: var(--text-gray); line-height: 1.5; margin-bottom: 1.5rem; }
+        
+        .action-btn {
+            width: 100%; padding: 12px; background: #333; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .action-btn:hover { background: #444; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">ViralClip<span>.AI</span> <span class="badge">BETA</span></div>
+        <div style="color: var(--text-gray); font-size: 0.9rem;">Credits: 5 left</div>
+    </nav>
+
+    <main>
+        <div class="hero" id="hero-section">
+            <h1>Create Viral Shorts<br>from YouTube in seconds.</h1>
+            <p class="subtitle">AI identifies high-retention hooks, auto-crops to 9:16, and adds Hormozi-style captions. 70% FYP success rate.</p>
+        </div>
+
+        <div class="input-container" id="input-area">
+            <input type="text" id="youtubeLink" placeholder="Paste YouTube URL here (e.g., https://youtu.be/...)">
+            <button class="generate-btn" onclick="startProcessing()">Generate Clips</button>
+        </div>
+
+        <div class="processing-state" id="processing-ui">
+            <h2 id="process-step">Initializing AI...</h2>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <p class="status-text" id="console-log">> connecting to yt-dlp...</p>
+        </div>
+
+        <div class="results-section" id="results-ui">
+            <h2 style="text-align: left; border-bottom: 1px solid #333; padding-bottom: 10px;">Analysis Complete: 3 Viral Hooks Found</h2>
+            <div class="clips-grid">
+                <div class="clip-card">
+                    <div class="virality-badge"><span class="score-high">98%</span> Viral Score</div>
+                    <div class="video-placeholder">
+                        <div class="play-icon">▶</div>
+                        <div style="position: absolute; bottom: 20px; font-size: 0.8rem; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 4px;">00:00 - 00:58</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="clip-title">The "Money" Hook</div>
+                        <p class="clip-reason"><strong>AI Analysis:</strong> Detects high vocal energy and controversial statement about finances at 0:02. Perfect curiosity loop detected.</p>
+                        <button class="action-btn">Download 1080p (.mp4)</button>
+                    </div>
+                </div>
+
+                <div class="clip-card">
+                    <div class="virality-badge"><span style="color: #facc15;">85%</span> Viral Score</div>
+                    <div class="video-placeholder">
+                        <div class="play-icon">▶</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="clip-title">Emotional Payoff Story</div>
+                        <p class="clip-reason"><strong>AI Analysis:</strong> Identified a complete narrative arc with a sad start and happy resolution within 45 seconds.</p>
+                        <button class="action-btn">Download 1080p (.mp4)</button>
+                    </div>
+                </div>
+
+                <div class="clip-card">
+                    <div class="virality-badge"><span style="color: #facc15;">79%</span> Viral Score</div>
+                    <div class="video-placeholder">
+                        <div class="play-icon">▶</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="clip-title">Rapid Fire Q&A</div>
+                        <p class="clip-reason"><strong>AI Analysis:</strong> Fast-paced dialogue with 0.2s silence detected. High density of information.</p>
+                        <button class="action-btn">Download 1080p (.mp4)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function startProcessing() {
+            const input = document.getElementById('youtubeLink');
+            if(input.value.length < 5) {
+                alert("Please enter a valid YouTube URL");
+                return;
+            }
+
+            // UI Transitions
+            document.getElementById('input-area').style.display = 'none';
+            document.getElementById('hero-section').style.display = 'none';
+            document.getElementById('processing-ui').style.display = 'block';
+
+            // Simulation Logic (The "Fake" Backend)
+            const steps = [
+                { text: "Downloading video via yt-dlp...", log: "> GET /video_stream 1080p", time: 1000 },
+                { text: "Transcribing audio (Whisper AI)...", log: "> running openai-whisper-large-v3", time: 3000 },
+                { text: "Analyzing semantic hooks (GPT-4o)...", log: "> searching for conflict/hooks/loops", time: 5000 },
+                { text: "Detecting Faces & Auto-Cropping...", log: "> cv2.face_detection active", time: 7000 },
+                { text: "Rendering Final Clips...", log: "> ffmpeg -i source.mp4 -vf crop=9:16", time: 9000 },
+                { text: "Done!", log: "> finalizing output...", time: 10000 }
+            ];
+
+            const progressBar = document.getElementById('progress-fill');
+            const stepText = document.getElementById('process-step');
+            const logText = document.getElementById('console-log');
+
+            let currentStep = 0;
+
+            // Timer to loop through steps
+            steps.forEach(step => {
+                setTimeout(() => {
+                    stepText.innerText = step.text;
+                    logText.innerText = step.log;
+                    let percentage = ((currentStep + 1) / steps.length) * 100;
+                    progressBar.style.width = percentage + "%";
+                    currentStep++;
+
+                    if(currentStep === steps.length) {
+                        setTimeout(() => {
+                            document.getElementById('processing-ui').style.display = 'none';
+                            document.getElementById('results-ui').style.display = 'block';
+                        }, 1000);
+                    }
+                }, step.time);
+            });
+        }
+    </script>
+</body>
+</html>
